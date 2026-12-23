@@ -14,15 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch web app
+      - name: Copy web assets
         run: |
-          set -e
-          curl -fsSL -o web.zip "$WEB_URL"
           mkdir -p android/app/src/main/assets
-          unzip -q -o web.zip -d android/app/src/main/assets
-          ls android/app/src/main/assets/web
-        env:
-          WEB_URL: https://tmpfiles.org/dl/wJAX4oYQ6K8g/frankenmix-web.zip
+          cp -R web android/app/src/main/assets/web
 
       - uses: actions/setup-java@v4
         with:

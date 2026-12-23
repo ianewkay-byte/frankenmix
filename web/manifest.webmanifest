@@ -1,0 +1,14 @@
+{
+  "name": "缝合怪 FrankenMix · DJ 自动接歌",
+  "short_name": "缝合怪",
+  "description": "缝合怪 FrankenMix：自动测 BPM、对齐拍点、低频交换丝滑接歌，一键生成 DJ 串烧并导出 MP3/WAV。作者 iamnewkay",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
