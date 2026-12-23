@@ -1,0 +1,60 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch web app
+        run: |
+          set -e
+          curl -fsSL -o web.zip "$WEB_URL"
+          mkdir -p android/app/src/main/assets
+          unzip -q -o web.zip -d android/app/src/main/assets
+          ls android/app/src/main/assets/web
+        env:
+          WEB_URL: https://tmpfiles.org/dl/wJAX4oYQ6K8g/frankenmix-web.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ensure Android SDK
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrankenMix-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk FrankenMix.apk
+          TAG="apk-v1.0.${RUN_NUMBER}"
+          gh release create "$TAG" FrankenMix.apk --title "缝合怪 FrankenMix APK $TAG" --notes "安卓测试包（debug 签名，允许安装未知应用）。" --latest
