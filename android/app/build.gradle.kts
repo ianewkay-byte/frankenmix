@@ -31,3 +31,14 @@ android {
 
 dependencies {
 }
+
+tasks.register<Exec>("genIcon") {
+    workingDir = rootProject.projectDir
+    commandLine("python3", "../tools/make_icon.py")
+}
+
+tasks.whenTaskAdded {
+    if (name == "preBuild") {
+        dependsOn("genIcon")
+    }
+}

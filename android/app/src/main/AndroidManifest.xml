@@ -3,6 +3,7 @@
     <application
         android:allowBackup="true"
         android:label="缝合怪"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true">
