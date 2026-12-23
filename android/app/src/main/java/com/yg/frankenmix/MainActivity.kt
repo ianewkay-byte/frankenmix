@@ -15,6 +15,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
 import java.io.OutputStream
 
@@ -26,6 +27,8 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = 0xFF0b0d12.toInt()
+        window.navigationBarColor = 0xFF0b0d12.toInt()
         web = WebView(this)
         web.setBackgroundColor(0xFF0b0d12.toInt())
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -37,10 +40,25 @@ class MainActivity : Activity() {
         ws.allowFileAccess = true
         ws.allowContentAccess = true
         ws.mediaPlaybackRequiresUserGesture = false
+        ws.setSupportZoom(false)
+        ws.builtInZoomControls = false
+        ws.displayZoomControls = false
+        ws.textZoom = 100
         ws.setAllowFileAccessFromFileURLs(true)
         ws.setAllowUniversalAccessFromFileURLs(true)
         ws.cacheMode = WebSettings.LOAD_DEFAULT
         web.addJavascriptInterface(Bridge(), "AndroidBridge")
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                view?.evaluateJavascript(
+                    "(function(){var s=document.createElement('style');" +
+                        "s.textContent='*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'+" +
+                        "'input,textarea{-webkit-user-select:text;user-select:text}'+" +
+                        "'html,body{overscroll-behavior:none}';" +
+                        "document.head&&document.head.appendChild(s);})()", null
+                )
+            }
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(wv: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 filePathCallback?.onReceiveValue(null)

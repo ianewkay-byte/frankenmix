@@ -5,7 +5,7 @@ struct FrankenMixApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .ignoresSafeArea(.all)
+                .ignoresSafeArea(.container, edges: .top)
                 .preferredColorScheme(.dark)
         }
     }
