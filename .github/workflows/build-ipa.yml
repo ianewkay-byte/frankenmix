@@ -1,0 +1,66 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch web app
+        run: |
+          set -e
+          curl -fsSL -o web.zip "$WEB_URL"
+          unzip -q -o web.zip -d .
+          ls web
+        env:
+          WEB_URL: https://tmpfiles.org/dl/wJAX4oYQ6K8g/frankenmix-web.zip
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          curl -sSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp
+          echo "/tmp/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project FrankenMix.xcodeproj -scheme FrankenMix -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tee build.log
+
+      - name: Package IPA
+        run: |
+          APP="build/Build/Products/Release-iphoneos/FrankenMix.app"
+          test -d "$APP"
+          rm -rf Payload FrankenMix.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/FrankenMix.app
+          codesign --force --deep --sign - Payload/FrankenMix.app
+          zip -qry FrankenMix.ipa Payload
+          ls -lh FrankenMix.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrankenMix-ipa
+          path: FrankenMix.ipa
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          TAG="ios-v1.0.${RUN_NUMBER}"
+          gh release create "$TAG" FrankenMix.ipa --title "缝合怪 FrankenMix iOS $TAG" --notes "iOS 测试包（arm64，ad-hoc 签名，TrollStore 可装）。" --latest
