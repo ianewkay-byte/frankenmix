@@ -42,11 +42,6 @@ jobs:
           zip -qry FrankenMix.ipa Payload
           ls -lh FrankenMix.ipa
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FrankenMix-ipa
-          path: FrankenMix.ipa
-
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         env:
