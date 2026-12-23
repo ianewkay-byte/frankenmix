@@ -37,7 +37,7 @@ tasks.register<Exec>("genIcon") {
     commandLine("python3", "../tools/make_icon.py")
 }
 
-tasks.whenTaskAdded {
+tasks.configureEach {
     if (name == "preBuild") {
         dependsOn("genIcon")
     }
